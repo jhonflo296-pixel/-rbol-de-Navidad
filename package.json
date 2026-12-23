@@ -1,0 +1,11 @@
+{
+  "name": "arbol-richy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "start": "node local.mjs",
+    "test": "node test.mjs"
+  }
+}

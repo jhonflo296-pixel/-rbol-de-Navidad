@@ -1,0 +1,19 @@
+﻿EL ÁRBOL NEVADO DE RICHY DA FREITAS
+Versión 4 · El Grinch y Pikachu
+
+Para ver la animación
+1. Extrae el ZIP completo.
+2. Abre Vista-Nevada.html con doble clic en un navegador con WebGL.
+3. Para dejar un regalo, usa el botón de la vista previa o abre el sitio publicado.
+   https://richy-nevada.uned-8179.chatgpt.site/richy-da-freitas
+
+Para probar los personajes
+• Toca a Pikachu cinco veces para lanzar el rayo. Al primer toque, el Grinch se asoma y deja de tirar bolas hasta que se esconde.
+• Deja que Santa complete el vuelo. Después de la caída, Pikachu reacciona por su cuenta. Pulsa «Agitar la nieve» para repetir. La animación de Santa requiere tener desactivada la reducción de movimiento.
+• Toca al duende y espera a que regrese con otro regalo. Al tercer toque se enfada y tira la caja.
+• Toca a Mumble para que baile, a Olaf para que salude y al Grinch para verlo de cerca.
+
+Para editar el sitio
+El archivo worker/arbol.html contiene la escena, los modelos optimizados, los efectos, la música y la interfaz. El archivo worker/index.js contiene el servidor del buzón. Sigue README.md para compilar y probar el proyecto con Node.js 24. Vista-Nevada.html es una copia de demostración independiente.
+
+Esta copia incluye el código y la estructura de la base de datos. La llave de administración y los mensajes de visitantes se mantienen fuera del ZIP. El buzón publicado sigue en su sitio. Los archivos originales de modelado no son necesarios para ejecutar la escena.
