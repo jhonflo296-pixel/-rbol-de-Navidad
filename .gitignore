@@ -1,4 +1,5 @@
 dist/
+.cloudflare/
 site.tar.gz
 .local/
 *.sqlite*

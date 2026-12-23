@@ -1,11 +1,11 @@
-﻿EL ÁRBOL NEVADO DE RICHY DA FREITAS
+EL ÁRBOL NEVADO DE RICHY DA FREITAS
 Versión 4 · El Grinch y Pikachu
 
 Para ver la animación
 1. Extrae el ZIP completo.
 2. Abre Vista-Nevada.html con doble clic en un navegador con WebGL.
 3. Para dejar un regalo, usa el botón de la vista previa o abre el sitio publicado.
-   https://richy-nevada.uned-8179.chatgpt.site/richy-da-freitas
+   https://arbol-de-richy.jhonflo295.workers.dev/richy-da-freitas
 
 Para probar los personajes
 • Toca a Pikachu cinco veces para lanzar el rayo. Al primer toque, el Grinch se asoma y deja de tirar bolas hasta que se esconde.

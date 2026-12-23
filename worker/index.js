@@ -128,16 +128,21 @@ async function handle(req,env) {
   const url = new URL(req.url)
   const path = url.pathname.replace(/\/+$/,'') || '/'
   const method = req.method
-  if (path === '/' || path === '/'+SLUG || path === '/index.html') {
+  if (path === '/' || path === '/'+SLUG || path === '/index.html' || path === '/arbol.html') {
     if (!['GET','HEAD'].includes(method)) return fail('invalid',405)
-    return new Response(method==='HEAD'?null:PAGE,{headers:{
+    const headers = {
       'content-type':'text/html; charset=utf-8',
       'cache-control':'no-cache',
       'x-content-type-options':'nosniff',
       'referrer-policy':'no-referrer',
       'x-robots-tag':'noindex, nofollow',
       'content-security-policy':"base-uri 'none'; object-src 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com; worker-src blob: 'self'"
-    }})
+    }
+    if (env.ASSETS) {
+      const assetRes = await env.ASSETS.fetch(new Request(new URL('/arbol.html', url.origin), { method: method === 'HEAD' ? 'HEAD' : 'GET' }))
+      return new Response(method === 'HEAD' ? null : assetRes.body, { status: assetRes.status, headers })
+    }
+    return new Response(method==='HEAD'?null:PAGE,{headers})
   }
   if (path === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n')
   if (path === '/favicon.ico') return new Response(null,{status:204})
