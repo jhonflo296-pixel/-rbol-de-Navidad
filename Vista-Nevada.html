@@ -2644,6 +2644,50 @@ function performer(w,duo,sid,asset){
    const a=key(i-1),b=key(i),c=key(i+1),q=key(i+2);
    return [0,1].map(k=>b[k]+.5*u*(c[k]-a[k]+u*(2*a[k]-5*b[k]+4*c[k]-q[k]+u*(3*(b[k]-c[k])+q[k]-a[k]))));
  }
+ // Two short, fading blade traces in lake coordinates.
+ function bladeTrail(side){
+   const count=54,indices=[],points=[];
+   for(let i=0;i<(count-1)*2;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2);
+   const geo=aB({position:[new Float32Array(6*count),3],edgeAge:[new Float32Array(4*count),2]},indices);
+   const ribbon=new tB(geo,az({
+     vertex:`in vec3 position;in vec2 edgeAge;out vec2 trace;
+       void main(){trace=edgeAge;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+     fragment:`in vec2 trace;void main(){float d=abs(trace.x);float a=clamp(trace.y,0.,1.);
+       float glow=1.-smoothstep(.05,1.,d);
+       outColor=vec4(mix(vec3(.52,.82,1.),vec3(.95,1.,1.),glow),a*a*(.24*glow+.6*(1.-smoothstep(.08,.34,d))));}`,
+     transparent:true,depthWrite:false,side:2
+   }));
+   ribbon.renderOrder=65;ribbon.frustumCulled=false;ribbon.visible=false;w.scene.add(ribbon);
+   let last=-2;
+   return (now,x,z,down)=>{
+     if(w.o.calm||!root.visible){points.length=0;ribbon.visible=false;last=-2;return}
+     if(!down)last=-2;
+     const prev=points[0];
+     if(down&&now-last>.018&&(!prev||last<0||Math.hypot(x-prev.x,z-prev.z)>.014)){
+       points.unshift({x,z,born:now,cut:now-last>.12||!prev||Math.hypot(x-prev.x,z-prev.z)>.62});
+       last=now;
+     }
+     while(points.length>count||points.length&&now-points[points.length-1].born>1.08)points.pop();
+     ribbon.visible=points.length>1;
+     if(!ribbon.visible)return;
+     const pos=geo.attributes.position,attrs=geo.attributes.edgeAge;
+     for(let i=0;i<count;i++){
+       const p=points[min(i,points.length-1)],a=points[i-1],b=points[i+1];
+       const u=a&&!a.cut?a:p,v=b&&!p.cut?b:p;
+       const dx=u.x-v.x,dz=u.z-v.z;
+       const age=max(0,1-(now-p.born)/1.08);
+       const width=(.038+.037*age)/max(.001,Math.hypot(dx,dz));
+       const strength=(a&&a.cut||p.cut||i>=points.length-1)?0:age;
+       for(let j=0;j<2;j++){
+         const k=2*i+j,sign=2*j-1;
+         pos.array.set([p.x+sign*dz*width,.022,p.z-sign*dx*width],3*k);
+         attrs.array.set([sign,strength],2*k);
+       }
+     }
+     pos.needsUpdate=attrs.needsUpdate=true;
+   }
+ }
+ const blades=[bladeTrail(-1),bladeTrail(1)];
  const foot=new R(),spot=new R();
  const scale=sid?.62:.76;
  let clock=0,flakeAt=0,smoke=-1;
@@ -2658,7 +2702,7 @@ function performer(w,duo,sid,asset){
  update(dt){
    root.visible=!!w.hassi.present;
    for(let o of beads)o.visible=false;
-   if(!root.visible)return;
+   if(!root.visible){for(const draw of blades)draw(0,0,0,false);return;}
    const d=min(.09,dt),s=w.santa,spy=w.spy,now=w.shared.uTime.value;
 
    const moving=w.drag.on&&w.drag.moved>2||abs(w.yawV)>.15||abs(w.yawTo-w.yaw)>.046;
@@ -2820,6 +2864,12 @@ function performer(w,duo,sid,asset){
      }
    }
    figure.position.y=-scale*min(low,bones[15].y-.15)+jump+.011;
+   for(let i=0;i<2;i++){
+     const ankle=bones[i?18:23].transform;
+     foot.set((i?1:-1)*(sid?.152:.064),-.045,sid?.06:0).applyMatrix4(ankle);
+     const theta=root.rotation.y;
+     blades[i](now,x+scale*(cos(theta)*foot.x+sin(theta)*foot.z),z+scale*(cos(theta)*foot.z-sin(theta)*foot.x),jump<.012&&fall<.18&&figure.position.y+scale*foot.y<.115);
+   }
    w.marks.lay(x,z,.244,{dark:.62*Math.exp(-5*jump),long:.66,turn:yaw});
    if(!w.o.calm&&now>=flakeAt&&jump<.06){
      flakeAt=now+.116;
